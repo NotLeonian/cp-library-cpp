@@ -5,7 +5,8 @@
 #include <cassert>
 #include <cmath>
 #include <numeric>
-#include <tuple>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 /**
@@ -40,7 +41,7 @@ namespace suisen {
             return res;
             }();
         static constexpr struct S : public std::array<int, size> {
-            constexpr S() {
+            constexpr S() : array{} {
                 for (int i = next_prime, j = 0; i < period + next_prime; i += 2) {
                     bool ok = true;
                     for (int p : primes) ok &= i % p > 0;
@@ -51,14 +52,15 @@ namespace suisen {
 
         assert(n > 0);
         std::vector<std::pair<T, int>> res;
-        auto f = [&res, &n](int p) {
+        using candidate_type = std::common_type_t<T, int>;
+        auto f = [&res, &n](candidate_type p) {
             if (n % p) return;
             int cnt = 0;
             do n /= p, ++cnt; while (n % p == 0);
             res.emplace_back(p, cnt);
             };
         for (int p : primes) f(p);
-        for (T b = next_prime; b * b <= n; b += period) {
+        for (candidate_type b = next_prime; b <= n / b; b += period) {
             for (int offset : s) f(b + offset);
         }
         if (n != 1) res.emplace_back(n, 1);
