@@ -19,36 +19,37 @@ data:
     - https://judge.yosupo.jp/problem/number_of_substrings
   bundledCode: "#line 1 \"test/src/string/substring_set/number_of_substrings.test.cpp\"\
     \n#define PROBLEM \"https://judge.yosupo.jp/problem/number_of_substrings\"\n\n\
-    #include <iostream>\n\n#line 1 \"library/string/substring_set.hpp\"\n\n\n\n#line\
-    \ 1 \"library/string/suffix_automaton.hpp\"\n\n\n\n#include <algorithm>\n#include\
-    \ <cassert>\n#include <deque>\n#include <limits>\n#include <map>\n#include <string>\n\
-    #include <tuple>\n#include <vector>\n\nnamespace suisen {\n\n/**\n * reference\n\
-    \ * - https://w.atwiki.jp/uwicoder/pages/2842.html\n * - https://cp-algorithms.com/string/suffix-automaton.html\n\
-    \ */\ntemplate <typename T, typename SequenceType>\nstruct SuffixAutomatonBase\
-    \ {\n    struct Node {\n        std::map<T, int> nxt;\n        int link, len;\n\
-    \        bool cloned;\n        int index;\n    };\n\n    std::vector<Node> nodes;\n\
-    \    int last;\n\n    SuffixAutomatonBase() {\n        nodes.push_back({ {}, -1,\
-    \ 0, false, -1 });\n        last = 0;\n    }\n    SuffixAutomatonBase(const SequenceType\
-    \ &s) : SuffixAutomatonBase() {\n        for (const T &c : s) append(c);\n   \
-    \ }\n\n    void append(const T &c) {\n        const int new_node = nodes.size();\n\
-    \        const int new_node_index = nodes[last].index + 1;\n        nodes.push_back({\
-    \ {}, -1, nodes[last].len + 1, false, new_node_index });\n        int p = last;\n\
-    \        for (; p != -1 and not nodes[p].nxt.count(c); p = nodes[p].link) nodes[p].nxt[c]\
-    \ = new_node;\n        const int q = p == -1 ? 0 : nodes[p].nxt[c];\n        if\
-    \ (p == -1 or nodes[p].len + 1 == nodes[q].len) {\n            nodes[new_node].link\
-    \ = q;\n        } else {\n            const int clone_node = nodes.size();\n \
-    \           nodes.push_back({ nodes[q].nxt, nodes[q].link, nodes[p].len + 1, true,\
-    \ new_node_index });\n            for (; p != -1 and nodes[p].nxt[c] == q; p =\
-    \ nodes[p].link) nodes[p].nxt[c] = clone_node;\n            nodes[new_node].link\
-    \ = nodes[q].link = clone_node;\n        }\n        last = new_node;\n    }\n\
-    \    SuffixAutomatonBase& operator+=(const T &c) {\n        append(c);\n     \
-    \   return *this;\n    }\n\n    int transition(const SequenceType &t, int invalid_state\
-    \ = -1) const {\n        int cur = 0;\n        for (const auto &c : t) {\n   \
-    \         auto it = nodes[cur].nxt.find(c);\n            if (it == nodes[cur].nxt.end())\
-    \ return invalid_state;\n            cur = it->second;\n        }\n        return\
-    \ cur;\n    }\n\n    bool accept(const SequenceType &t) const {\n        return\
-    \ transition(t) != -1;\n    }\n\n    class SubstringCounter {\n        public:\n\
-    \            SubstringCounter(const SuffixAutomatonBase *sa) : sa(sa), n(sa->nodes.size()),\
+    #include <iostream>\n\n#line 1 \"library/string/substring_set.hpp\"\n\n\n\n#include\
+    \ <iterator>\n\n#line 1 \"library/string/suffix_automaton.hpp\"\n\n\n\n#include\
+    \ <algorithm>\n#include <cassert>\n#include <deque>\n#include <limits>\n#include\
+    \ <map>\n#include <string>\n#include <tuple>\n#include <vector>\n\nnamespace suisen\
+    \ {\n\n/**\n * reference\n * - https://w.atwiki.jp/uwicoder/pages/2842.html\n\
+    \ * - https://cp-algorithms.com/string/suffix-automaton.html\n */\ntemplate <typename\
+    \ T, typename SequenceType>\nstruct SuffixAutomatonBase {\n    struct Node {\n\
+    \        std::map<T, int> nxt;\n        int link, len;\n        bool cloned;\n\
+    \        int index;\n    };\n\n    std::vector<Node> nodes;\n    int last;\n\n\
+    \    SuffixAutomatonBase() {\n        nodes.push_back({ {}, -1, 0, false, -1 });\n\
+    \        last = 0;\n    }\n    SuffixAutomatonBase(const SequenceType &s) : SuffixAutomatonBase()\
+    \ {\n        for (const T &c : s) append(c);\n    }\n\n    void append(const T\
+    \ &c) {\n        const int new_node = nodes.size();\n        const int new_node_index\
+    \ = nodes[last].index + 1;\n        nodes.push_back({ {}, -1, nodes[last].len\
+    \ + 1, false, new_node_index });\n        int p = last;\n        for (; p != -1\
+    \ and not nodes[p].nxt.count(c); p = nodes[p].link) nodes[p].nxt[c] = new_node;\n\
+    \        const int q = p == -1 ? 0 : nodes[p].nxt[c];\n        if (p == -1 or\
+    \ nodes[p].len + 1 == nodes[q].len) {\n            nodes[new_node].link = q;\n\
+    \        } else {\n            const int clone_node = nodes.size();\n        \
+    \    nodes.push_back({ nodes[q].nxt, nodes[q].link, nodes[p].len + 1, true, new_node_index\
+    \ });\n            for (; p != -1 and nodes[p].nxt[c] == q; p = nodes[p].link)\
+    \ nodes[p].nxt[c] = clone_node;\n            nodes[new_node].link = nodes[q].link\
+    \ = clone_node;\n        }\n        last = new_node;\n    }\n    SuffixAutomatonBase&\
+    \ operator+=(const T &c) {\n        append(c);\n        return *this;\n    }\n\
+    \n    int transition(const SequenceType &t, int invalid_state = -1) const {\n\
+    \        int cur = 0;\n        for (const auto &c : t) {\n            auto it\
+    \ = nodes[cur].nxt.find(c);\n            if (it == nodes[cur].nxt.end()) return\
+    \ invalid_state;\n            cur = it->second;\n        }\n        return cur;\n\
+    \    }\n\n    bool accept(const SequenceType &t) const {\n        return transition(t)\
+    \ != -1;\n    }\n\n    class SubstringCounter {\n        public:\n           \
+    \ SubstringCounter(const SuffixAutomatonBase *sa) : sa(sa), n(sa->nodes.size()),\
     \ dp(n, 0) {\n                const std::vector<Node> &nodes = sa->nodes;\n  \
     \              for (const int u : sa->topological_order(/* reversed = */ true))\
     \ {\n                    dp[u] += not nodes[u].cloned;\n                    const\
@@ -131,7 +132,7 @@ data:
     \ std::string> {\n    using SuffixAutomatonBase<char, std::string>::SuffixAutomatonBase;\n\
     \    using value_type = char;\n    using sequence_type = std::string;\n};\n\n\
     SuffixAutomaton(std::string) -> SuffixAutomaton<char>;\n\n} // namespace suisen\n\
-    \n\n#line 5 \"library/string/substring_set.hpp\"\n\nnamespace suisen {\n\n/**\n\
+    \n\n#line 7 \"library/string/substring_set.hpp\"\n\nnamespace suisen {\n\n/**\n\
     \ * Constant set of all substrings\n */\ntemplate <typename T>\nclass SubstringSet\
     \ {\n    public:\n        using value_type = typename SuffixAutomaton<T>::sequence_type;\n\
     \        using size_type = long long;\n        using difference_type = size_type;\n\
@@ -183,49 +184,59 @@ data:
     \ - 1];\n        }\n        // max { s | s <= t, s is in this set }, O(|return\
     \ value| + min(|t|, max_substr_len))\n        value_type max_leq(const value_type\
     \ &t) const {\n            return (*this)[count_leq(t) - 1];\n        }\n\n  \
-    \      // iterator\n\n        // operator*: O(|return value|), other operations:\
-    \ O(1).\n        class SubstringSetIterator {\n            public:\n         \
-    \       SubstringSetIterator(const SubstringSet *st, size_type k) : st(st), k(k)\
-    \ {}\n\n                value_type operator*() const { return st->kth_substring(k);\
-    \ }\n\n                auto& operator=(const SubstringSetIterator& other) {\n\
-    \                    st = other.st;\n                    k = other.k;\n      \
-    \              return *this;\n                }\n\n                auto& operator++()\
-    \ { ++k; return *this; }\n                auto& operator--() { --k; return *this;\
-    \ }\n                auto& operator+=(difference_type d) { k += d; return *this;\
-    \ }\n                auto& operator-=(difference_type d) { k -= d; return *this;\
-    \ }\n\n                auto operator+(difference_type d) { return SubstringSetIterator\
-    \ { st, k + d }; }\n                auto operator-(difference_type d) { return\
-    \ SubstringSetIterator { st, k - d }; }\n\n                difference_type operator-(const\
-    \ SubstringSetIterator &other) { return k - other.k; }\n\n                bool\
-    \ operator==(const SubstringSetIterator& other) const { return k == other.k; }\n\
-    \                bool operator!=(const SubstringSetIterator& other) const { return\
-    \ k != other.k; }\n                bool operator< (const SubstringSetIterator&\
-    \ other) const { return k <  other.k; }\n                bool operator<=(const\
-    \ SubstringSetIterator& other) const { return k <= other.k; }\n              \
-    \  bool operator> (const SubstringSetIterator& other) const { return k >  other.k;\
-    \ }\n                bool operator>=(const SubstringSetIterator& other) const\
+    \  private:\n        // Reading a substring constructs its value. Moving between\
+    \ ranks takes O(1).\n        template <bool Reversed>\n        class Iterator\
+    \ {\n            public:\n                using value_type = typename SubstringSet::value_type;\n\
+    \                using difference_type = typename SubstringSet::difference_type;\n\
+    \                using reference = value_type;\n                // Use rank arithmetic\
+    \ for legacy std::advance and std::distance.\n                // Dereference returns\
+    \ a value, unlike a C++17 forward iterator's reference.\n                using\
+    \ iterator_category = std::random_access_iterator_tag;\n                using\
+    \ iterator_concept = std::random_access_iterator_tag;\n\n                struct\
+    \ pointer {\n                    value_type value;\n                    const\
+    \ value_type* operator->() const { return &value; }\n                };\n\n  \
+    \              Iterator() = default;\n                Iterator(const SubstringSet\
+    \ *st, size_type k) : st(st), k(k) {}\n\n                value_type operator*()\
+    \ const {\n                    return st->kth_element(Reversed ? st->size() -\
+    \ 1 - k : k);\n                }\n                pointer operator->() const {\
+    \ return { **this }; }\n                value_type operator[](difference_type\
+    \ d) const { return *(*this + d); }\n\n                auto& operator++() { ++k;\
+    \ return *this; }\n                auto& operator--() { --k; return *this; }\n\
+    \                Iterator operator++(int) { return { st, k++ }; }\n          \
+    \      Iterator operator--(int) { return { st, k-- }; }\n                auto&\
+    \ operator+=(difference_type d) { k += d; return *this; }\n                auto&\
+    \ operator-=(difference_type d) { k -= d; return *this; }\n\n                Iterator\
+    \ operator+(difference_type d) const { return { st, k + d }; }\n             \
+    \   friend Iterator operator+(difference_type d, const Iterator &it) { return\
+    \ it + d; }\n                Iterator operator-(difference_type d) const { return\
+    \ { st, k - d }; }\n                difference_type operator-(const Iterator &other)\
+    \ const { return k - other.k; }\n\n                bool operator==(const Iterator&\
+    \ other) const { return st == other.st and k == other.k; }\n                bool\
+    \ operator!=(const Iterator& other) const { return not (*this == other); }\n \
+    \               bool operator< (const Iterator& other) const { return k <  other.k;\
+    \ }\n                bool operator<=(const Iterator& other) const { return k <=\
+    \ other.k; }\n                bool operator> (const Iterator& other) const { return\
+    \ k >  other.k; }\n                bool operator>=(const Iterator& other) const\
     \ { return k >= other.k; }\n\n            protected:\n                const SubstringSet\
-    \ *st;\n                size_type k;\n        };\n\n        // operator*: O(|return\
-    \ value|), other operations: O(1).\n        struct ReversedSubstringSetIterator\
-    \ : public SubstringSetIterator {\n            using SubstringSetIterator::SubstringSetIterator;\n\
-    \            value_type operator*() const { return this->st->kth_element(this->st->size()\
-    \ - this->k - 1); }\n        };\n\n        using iterator = SubstringSetIterator;\n\
-    \        using reverse_iterator = ReversedSubstringSetIterator;\n        using\
-    \ const_iterator = iterator;\n        using const_reverse_iterator = reverse_iterator;\n\
-    \n        auto begin()   const { return iterator { this, 0LL }; }\n        auto\
-    \ end()     const { return iterator { this, size() }; }\n        auto cbegin()\
-    \  const { return begin(); }\n        auto cend()    const { return end(); }\n\
-    \        auto rbegin()  const { return reverse_iterator { this, 0LL }; }\n   \
-    \     auto rend()    const { return reverse_iterator { this, size() }; }\n   \
-    \     auto crbegin() const { return rbegin(); }\n        auto crend()   const\
-    \ { return rend(); }\n\n        // O(|min(t, max_substr_len)|).\n        auto\
-    \ lower_bound(const value_type &t) const {\n            return iterator { this,\
-    \ count_lt(t) };\n        }\n        // O(|min(t, max_substr_len)|).\n       \
-    \ auto upper_bound(const value_type &t) const {\n            return iterator {\
-    \ this, count_leq(t) };\n        }\n\n        // O(|min(t, max_substr_len)|).\n\
-    \        auto find(const value_type &t) const {\n            auto it = lower_bound(t);\n\
-    \            if (it == end() or t != *it) return end();\n            return it;\n\
-    \        }\n\n    private:\n        SuffixAutomaton<T> sa;\n        std::vector<size_type>\
+    \ *st = nullptr;\n                size_type k = 0;\n        };\n\n    public:\n\
+    \        using SubstringSetIterator = Iterator<false>;\n        using ReversedSubstringSetIterator\
+    \ = Iterator<true>;\n\n        using iterator = SubstringSetIterator;\n      \
+    \  using reverse_iterator = ReversedSubstringSetIterator;\n        using const_iterator\
+    \ = iterator;\n        using const_reverse_iterator = reverse_iterator;\n\n  \
+    \      auto begin()   const { return iterator { this, 0LL }; }\n        auto end()\
+    \     const { return iterator { this, size() }; }\n        auto cbegin()  const\
+    \ { return begin(); }\n        auto cend()    const { return end(); }\n      \
+    \  auto rbegin()  const { return reverse_iterator { this, 0LL }; }\n        auto\
+    \ rend()    const { return reverse_iterator { this, size() }; }\n        auto\
+    \ crbegin() const { return rbegin(); }\n        auto crend()   const { return\
+    \ rend(); }\n\n        // O(|min(t, max_substr_len)|).\n        auto lower_bound(const\
+    \ value_type &t) const {\n            return iterator { this, count_lt(t) };\n\
+    \        }\n        // O(|min(t, max_substr_len)|).\n        auto upper_bound(const\
+    \ value_type &t) const {\n            return iterator { this, count_leq(t) };\n\
+    \        }\n\n        // O(|min(t, max_substr_len)|).\n        auto find(const\
+    \ value_type &t) const {\n            auto it = lower_bound(t);\n            if\
+    \ (it == end() or t != *it) return end();\n            return it;\n        }\n\
+    \n    private:\n        SuffixAutomaton<T> sa;\n        std::vector<size_type>\
     \ dp;\n};\n\ntemplate <typename T>\nSubstringSet(std::vector<T>) -> SubstringSet<T>;\n\
     \nSubstringSet(std::string) -> SubstringSet<char>;\n\n} // namespace suisen\n\n\
     \n\n#line 6 \"test/src/string/substring_set/number_of_substrings.test.cpp\"\n\
@@ -242,7 +253,7 @@ data:
   isVerificationFile: true
   path: test/src/string/substring_set/number_of_substrings.test.cpp
   requiredBy: []
-  timestamp: '2026-06-19 20:35:33+09:00'
+  timestamp: '2026-12-09 14:16:06+09:00'
   verificationStatus: TEST_ACCEPTED
   verifiedWith: []
 documentation_of: test/src/string/substring_set/number_of_substrings.test.cpp

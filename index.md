@@ -2728,6 +2728,9 @@ data:
       path: test/src/string/substring_set/arc097_a.test.cpp
       title: test/src/string/substring_set/arc097_a.test.cpp
     - icon: ':heavy_check_mark:'
+      path: test/src/string/substring_set/iterator.test.cpp
+      title: test/src/string/substring_set/iterator.test.cpp
+    - icon: ':heavy_check_mark:'
       path: test/src/string/substring_set/number_of_substrings.test.cpp
       title: test/src/string/substring_set/number_of_substrings.test.cpp
   - name: test/src/string/suffix_automaton

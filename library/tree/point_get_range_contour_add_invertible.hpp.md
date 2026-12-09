@@ -266,8 +266,8 @@ data:
   timestamp: '2026-06-19 20:35:33+09:00'
   verificationStatus: LIBRARY_ALL_AC
   verifiedWith:
-  - test/src/tree/point_get_range_contour_add_invertible/vertex_get_range_contour_add_on_tree.test.cpp
   - test/src/tree/point_get_range_contour_add_invertible/yuki1038.test.cpp
+  - test/src/tree/point_get_range_contour_add_invertible/vertex_get_range_contour_add_on_tree.test.cpp
 documentation_of: library/tree/point_get_range_contour_add_invertible.hpp
 layout: document
 title: Point Get Range Contour Add Invertible

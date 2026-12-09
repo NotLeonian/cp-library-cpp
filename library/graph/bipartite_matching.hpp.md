@@ -224,8 +224,8 @@ data:
   verificationStatus: LIBRARY_ALL_AC
   verifiedWith:
   - test/src/graph/bipartite_matching/bipartite_matching.test.cpp
-  - test/src/graph/dulmage_mendelsohn_decomposition/yuki1745.test.cpp
   - test/src/graph/dulmage_mendelsohn_decomposition/yuki1744.test.cpp
+  - test/src/graph/dulmage_mendelsohn_decomposition/yuki1745.test.cpp
   - test/src/graph/dulmage_mendelsohn_decomposition/abc223_g.test.cpp
   - test/src/graph/edge_coloring_of_bipartite_graph/bipartite_edge_coloring.test.cpp
   - test/src/string/palindromic_tree/abc237_h.test.cpp
