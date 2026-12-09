@@ -21,48 +21,50 @@ data:
     \ \"https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=ITP1_1_A\"\n\n#include\
     \ <iostream>\n#include <random>\n\n#line 1 \"library/number/util.hpp\"\n\n\n\n\
     #include <array>\n#include <cassert>\n#include <cmath>\n#include <numeric>\n#include\
-    \ <tuple>\n#include <vector>\n\n/**\n * @brief Utilities\n*/\n\nnamespace suisen\
-    \ {\n    template <typename T, std::enable_if_t<std::is_integral_v<T>, std::nullptr_t>\
-    \ = nullptr>\n    T powi(T a, int b) {\n        T res = 1, pow_a = a;\n      \
-    \  for (; b; b >>= 1) {\n            if (b & 1) res *= pow_a;\n            pow_a\
-    \ *= pow_a;\n        }\n        return res;\n    }\n\n    /**\n     * @brief Calculates\
-    \ the prime factorization of n in O(\u221An).\n     * @tparam T integer type\n\
-    \     * @param n integer to factorize\n     * @return vector of { prime, exponent\
-    \ }. It is guaranteed that prime is ascending.\n     */\n    template <typename\
-    \ T, std::enable_if_t<std::is_integral_v<T>, std::nullptr_t> = nullptr>\n    std::vector<std::pair<T,\
-    \ int>> factorize(T n) {\n        static constexpr std::array primes{ 2, 3, 5,\
-    \ 7, 11, 13 };\n        static constexpr int next_prime = 17;\n        static\
-    \ constexpr int size = std::array{ 1, 2, 8, 48, 480, 5760, 92160 } [primes.size()\
-    \ - 1] ;\n        static constexpr int period = [] {\n            int res = 1;\n\
-    \            for (auto e : primes) res *= e;\n            return res;\n      \
-    \      }();\n        static constexpr struct S : public std::array<int, size>\
-    \ {\n            constexpr S() {\n                for (int i = next_prime, j =\
-    \ 0; i < period + next_prime; i += 2) {\n                    bool ok = true;\n\
-    \                    for (int p : primes) ok &= i % p > 0;\n                 \
-    \   if (ok) (*this)[j++] = i - next_prime;\n                }\n            }\n\
-    \        } s{};\n\n        assert(n > 0);\n        std::vector<std::pair<T, int>>\
-    \ res;\n        auto f = [&res, &n](int p) {\n            if (n % p) return;\n\
-    \            int cnt = 0;\n            do n /= p, ++cnt; while (n % p == 0);\n\
-    \            res.emplace_back(p, cnt);\n            };\n        for (int p : primes)\
-    \ f(p);\n        for (T b = next_prime; b * b <= n; b += period) {\n         \
-    \   for (int offset : s) f(b + offset);\n        }\n        if (n != 1) res.emplace_back(n,\
-    \ 1);\n        return res;\n    }\n\n    /**\n     * @brief Enumerates divisors\
-    \ of n from its prime-factorized form in O(# of divisors of n) time.\n     * @tparam\
-    \ T integer type\n     * @param factorized a prime-factorized form of n (a vector\
-    \ of { prime, exponent })\n     * @return vector of divisors (NOT sorted)\n  \
-    \   */\n    template <typename T, std::enable_if_t<std::is_integral_v<T>, std::nullptr_t>\
-    \ = nullptr>\n    std::vector<T> divisors(const std::vector<std::pair<T, int>>&\
-    \ factorized) {\n        std::vector<T> res{ 1 };\n        for (auto [p, c] :\
-    \ factorized) {\n            for (int i = 0, sz = res.size(); i < sz; ++i) {\n\
-    \                T d = res[i];\n                for (int j = 0; j < c; ++j) res.push_back(d\
-    \ *= p);\n            }\n        }\n        return res;\n    }\n    /**\n    \
-    \ * @brief Enumerates divisors of n in O(\u221An) time.\n     * @tparam T integer\
-    \ type\n     * @param n\n     * @return vector of divisors (NOT sorted)\n    \
-    \ */\n    template <typename T, std::enable_if_t<std::is_integral_v<T>, std::nullptr_t>\
-    \ = nullptr>\n    std::vector<T> divisors(T n) {\n        return divisors(factorize(n));\n\
-    \    }\n    /**\n     * @brief Calculates the divisors for i=1,...,n in O(n log\
-    \ n) time.\n     * @param n upper bound (closed)\n     * @return 2-dim vector\
-    \ a of length n+1, where a[i] is the vector of divisors of i.\n     */\n    std::vector<std::vector<int>>\
+    \ <type_traits>\n#include <utility>\n#include <vector>\n\n/**\n * @brief Utilities\n\
+    */\n\nnamespace suisen {\n    template <typename T, std::enable_if_t<std::is_integral_v<T>,\
+    \ std::nullptr_t> = nullptr>\n    T powi(T a, int b) {\n        T res = 1, pow_a\
+    \ = a;\n        for (; b; b >>= 1) {\n            if (b & 1) res *= pow_a;\n \
+    \           pow_a *= pow_a;\n        }\n        return res;\n    }\n\n    /**\n\
+    \     * @brief Calculates the prime factorization of n in O(\u221An).\n     *\
+    \ @tparam T integer type\n     * @param n integer to factorize\n     * @return\
+    \ vector of { prime, exponent }. It is guaranteed that prime is ascending.\n \
+    \    */\n    template <typename T, std::enable_if_t<std::is_integral_v<T>, std::nullptr_t>\
+    \ = nullptr>\n    std::vector<std::pair<T, int>> factorize(T n) {\n        static\
+    \ constexpr std::array primes{ 2, 3, 5, 7, 11, 13 };\n        static constexpr\
+    \ int next_prime = 17;\n        static constexpr int size = std::array{ 1, 2,\
+    \ 8, 48, 480, 5760, 92160 } [primes.size() - 1] ;\n        static constexpr int\
+    \ period = [] {\n            int res = 1;\n            for (auto e : primes) res\
+    \ *= e;\n            return res;\n            }();\n        static constexpr struct\
+    \ S : public std::array<int, size> {\n            constexpr S() : array{} {\n\
+    \                for (int i = next_prime, j = 0; i < period + next_prime; i +=\
+    \ 2) {\n                    bool ok = true;\n                    for (int p :\
+    \ primes) ok &= i % p > 0;\n                    if (ok) (*this)[j++] = i - next_prime;\n\
+    \                }\n            }\n        } s{};\n\n        assert(n > 0);\n\
+    \        std::vector<std::pair<T, int>> res;\n        using candidate_type = std::common_type_t<T,\
+    \ int>;\n        auto f = [&res, &n](candidate_type p) {\n            if (n %\
+    \ p) return;\n            int cnt = 0;\n            do n /= p, ++cnt; while (n\
+    \ % p == 0);\n            res.emplace_back(p, cnt);\n            };\n        for\
+    \ (int p : primes) f(p);\n        for (candidate_type b = next_prime; b <= n /\
+    \ b; b += period) {\n            for (int offset : s) f(b + offset);\n       \
+    \ }\n        if (n != 1) res.emplace_back(n, 1);\n        return res;\n    }\n\
+    \n    /**\n     * @brief Enumerates divisors of n from its prime-factorized form\
+    \ in O(# of divisors of n) time.\n     * @tparam T integer type\n     * @param\
+    \ factorized a prime-factorized form of n (a vector of { prime, exponent })\n\
+    \     * @return vector of divisors (NOT sorted)\n     */\n    template <typename\
+    \ T, std::enable_if_t<std::is_integral_v<T>, std::nullptr_t> = nullptr>\n    std::vector<T>\
+    \ divisors(const std::vector<std::pair<T, int>>& factorized) {\n        std::vector<T>\
+    \ res{ 1 };\n        for (auto [p, c] : factorized) {\n            for (int i\
+    \ = 0, sz = res.size(); i < sz; ++i) {\n                T d = res[i];\n      \
+    \          for (int j = 0; j < c; ++j) res.push_back(d *= p);\n            }\n\
+    \        }\n        return res;\n    }\n    /**\n     * @brief Enumerates divisors\
+    \ of n in O(\u221An) time.\n     * @tparam T integer type\n     * @param n\n \
+    \    * @return vector of divisors (NOT sorted)\n     */\n    template <typename\
+    \ T, std::enable_if_t<std::is_integral_v<T>, std::nullptr_t> = nullptr>\n    std::vector<T>\
+    \ divisors(T n) {\n        return divisors(factorize(n));\n    }\n    /**\n  \
+    \   * @brief Calculates the divisors for i=1,...,n in O(n log n) time.\n     *\
+    \ @param n upper bound (closed)\n     * @return 2-dim vector a of length n+1,\
+    \ where a[i] is the vector of divisors of i.\n     */\n    std::vector<std::vector<int>>\
     \ divisors_table(int n) {\n        std::vector<std::vector<int>> divs(n + 1);\n\
     \        for (int i = 1; i <= n; ++i) {\n            for (int j = i; j <= n; j\
     \ += i) divs[j].push_back(i);\n        }\n        return divs;\n    }\n\n    /**\n\
@@ -199,7 +201,7 @@ data:
   isVerificationFile: true
   path: test/src/number/mod_sqrt/dummy.test.cpp
   requiredBy: []
-  timestamp: '2026-06-19 20:35:33+09:00'
+  timestamp: '2026-12-09 14:51:16+09:00'
   verificationStatus: TEST_ACCEPTED
   verifiedWith: []
 documentation_of: test/src/number/mod_sqrt/dummy.test.cpp

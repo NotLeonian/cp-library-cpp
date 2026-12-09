@@ -449,7 +449,7 @@ data:
     \n\nnamespace suisen {\n    template <typename T, std::enable_if_t<std::is_integral_v<T>,\
     \ std::nullptr_t> = nullptr>\n    T primitive_root(T p) {\n        return OrderMod<T>{p}.primitive_root();\n\
     \    }\n} // namespace suisen\n\n\n#line 1 \"library/number/util.hpp\"\n\n\n\n\
-    #line 10 \"library/number/util.hpp\"\n\n/**\n * @brief Utilities\n*/\n\nnamespace\
+    #line 11 \"library/number/util.hpp\"\n\n/**\n * @brief Utilities\n*/\n\nnamespace\
     \ suisen {\n    template <typename T, std::enable_if_t<std::is_integral_v<T>,\
     \ std::nullptr_t> = nullptr>\n    T powi(T a, int b) {\n        T res = 1, pow_a\
     \ = a;\n        for (; b; b >>= 1) {\n            if (b & 1) res *= pow_a;\n \
@@ -464,19 +464,20 @@ data:
     \ 8, 48, 480, 5760, 92160 } [primes.size() - 1] ;\n        static constexpr int\
     \ period = [] {\n            int res = 1;\n            for (auto e : primes) res\
     \ *= e;\n            return res;\n            }();\n        static constexpr struct\
-    \ S : public std::array<int, size> {\n            constexpr S() {\n          \
-    \      for (int i = next_prime, j = 0; i < period + next_prime; i += 2) {\n  \
-    \                  bool ok = true;\n                    for (int p : primes) ok\
-    \ &= i % p > 0;\n                    if (ok) (*this)[j++] = i - next_prime;\n\
+    \ S : public std::array<int, size> {\n            constexpr S() : array{} {\n\
+    \                for (int i = next_prime, j = 0; i < period + next_prime; i +=\
+    \ 2) {\n                    bool ok = true;\n                    for (int p :\
+    \ primes) ok &= i % p > 0;\n                    if (ok) (*this)[j++] = i - next_prime;\n\
     \                }\n            }\n        } s{};\n\n        assert(n > 0);\n\
-    \        std::vector<std::pair<T, int>> res;\n        auto f = [&res, &n](int\
-    \ p) {\n            if (n % p) return;\n            int cnt = 0;\n           \
-    \ do n /= p, ++cnt; while (n % p == 0);\n            res.emplace_back(p, cnt);\n\
-    \            };\n        for (int p : primes) f(p);\n        for (T b = next_prime;\
-    \ b * b <= n; b += period) {\n            for (int offset : s) f(b + offset);\n\
-    \        }\n        if (n != 1) res.emplace_back(n, 1);\n        return res;\n\
-    \    }\n\n    /**\n     * @brief Enumerates divisors of n from its prime-factorized\
-    \ form in O(# of divisors of n) time.\n     * @tparam T integer type\n     * @param\
+    \        std::vector<std::pair<T, int>> res;\n        using candidate_type = std::common_type_t<T,\
+    \ int>;\n        auto f = [&res, &n](candidate_type p) {\n            if (n %\
+    \ p) return;\n            int cnt = 0;\n            do n /= p, ++cnt; while (n\
+    \ % p == 0);\n            res.emplace_back(p, cnt);\n            };\n        for\
+    \ (int p : primes) f(p);\n        for (candidate_type b = next_prime; b <= n /\
+    \ b; b += period) {\n            for (int offset : s) f(b + offset);\n       \
+    \ }\n        if (n != 1) res.emplace_back(n, 1);\n        return res;\n    }\n\
+    \n    /**\n     * @brief Enumerates divisors of n from its prime-factorized form\
+    \ in O(# of divisors of n) time.\n     * @tparam T integer type\n     * @param\
     \ factorized a prime-factorized form of n (a vector of { prime, exponent })\n\
     \     * @return vector of divisors (NOT sorted)\n     */\n    template <typename\
     \ T, std::enable_if_t<std::is_integral_v<T>, std::nullptr_t> = nullptr>\n    std::vector<T>\
@@ -564,7 +565,7 @@ data:
   isVerificationFile: true
   path: test/src/number/primitive_root/dummy.test.cpp
   requiredBy: []
-  timestamp: '2026-06-19 20:35:33+09:00'
+  timestamp: '2026-12-09 14:51:16+09:00'
   verificationStatus: TEST_ACCEPTED
   verifiedWith: []
 documentation_of: test/src/number/primitive_root/dummy.test.cpp
