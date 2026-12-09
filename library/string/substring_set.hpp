@@ -122,8 +122,9 @@ class SubstringSet {
                 using value_type = typename SubstringSet::value_type;
                 using difference_type = typename SubstringSet::difference_type;
                 using reference = value_type;
-                // C++17 forward iterators must dereference to an actual reference.
-                using iterator_category = std::input_iterator_tag;
+                // Use rank arithmetic for legacy std::advance and std::distance.
+                // Dereference returns a value, unlike a C++17 forward iterator's reference.
+                using iterator_category = std::random_access_iterator_tag;
                 using iterator_concept = std::random_access_iterator_tag;
 
                 struct pointer {
