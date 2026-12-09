@@ -5,7 +5,7 @@
 #include <cassert>
 #include <cmath>
 #include <numeric>
-#include <tuple>
+#include <utility>
 #include <vector>
 
 /**
@@ -40,7 +40,7 @@ namespace suisen {
             return res;
             }();
         static constexpr struct S : public std::array<int, size> {
-            constexpr S() {
+            constexpr S() : array{} {
                 for (int i = next_prime, j = 0; i < period + next_prime; i += 2) {
                     bool ok = true;
                     for (int p : primes) ok &= i % p > 0;
