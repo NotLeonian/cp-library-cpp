@@ -1,6 +1,8 @@
 #ifndef SUISEN_SUBSTRING_SET
 #define SUISEN_SUBSTRING_SET
 
+#include <iterator>
+
 #include "library/string/suffix_automaton.hpp"
 
 namespace suisen {
@@ -112,48 +114,60 @@ class SubstringSet {
             return (*this)[count_leq(t) - 1];
         }
 
-        // iterator
-
-        // operator*: O(|return value|), other operations: O(1).
-        class SubstringSetIterator {
+    private:
+        // Reading a substring constructs its value. Moving between ranks takes O(1).
+        template <bool Reversed>
+        class Iterator {
             public:
-                SubstringSetIterator(const SubstringSet *st, size_type k) : st(st), k(k) {}
+                using value_type = typename SubstringSet::value_type;
+                using difference_type = typename SubstringSet::difference_type;
+                using reference = value_type;
+                // Use rank arithmetic for legacy std::advance and std::distance.
+                // Dereference returns a value, unlike a C++17 forward iterator's reference.
+                using iterator_category = std::random_access_iterator_tag;
+                using iterator_concept = std::random_access_iterator_tag;
 
-                value_type operator*() const { return st->kth_substring(k); }
+                struct pointer {
+                    value_type value;
+                    const value_type* operator->() const { return &value; }
+                };
 
-                auto& operator=(const SubstringSetIterator& other) {
-                    st = other.st;
-                    k = other.k;
-                    return *this;
+                Iterator() = default;
+                Iterator(const SubstringSet *st, size_type k) : st(st), k(k) {}
+
+                value_type operator*() const {
+                    return st->kth_element(Reversed ? st->size() - 1 - k : k);
                 }
+                pointer operator->() const { return { **this }; }
+                value_type operator[](difference_type d) const { return *(*this + d); }
 
                 auto& operator++() { ++k; return *this; }
                 auto& operator--() { --k; return *this; }
+                Iterator operator++(int) { return { st, k++ }; }
+                Iterator operator--(int) { return { st, k-- }; }
                 auto& operator+=(difference_type d) { k += d; return *this; }
                 auto& operator-=(difference_type d) { k -= d; return *this; }
 
-                auto operator+(difference_type d) { return SubstringSetIterator { st, k + d }; }
-                auto operator-(difference_type d) { return SubstringSetIterator { st, k - d }; }
+                Iterator operator+(difference_type d) const { return { st, k + d }; }
+                friend Iterator operator+(difference_type d, const Iterator &it) { return it + d; }
+                Iterator operator-(difference_type d) const { return { st, k - d }; }
+                difference_type operator-(const Iterator &other) const { return k - other.k; }
 
-                difference_type operator-(const SubstringSetIterator &other) { return k - other.k; }
-
-                bool operator==(const SubstringSetIterator& other) const { return k == other.k; }
-                bool operator!=(const SubstringSetIterator& other) const { return k != other.k; }
-                bool operator< (const SubstringSetIterator& other) const { return k <  other.k; }
-                bool operator<=(const SubstringSetIterator& other) const { return k <= other.k; }
-                bool operator> (const SubstringSetIterator& other) const { return k >  other.k; }
-                bool operator>=(const SubstringSetIterator& other) const { return k >= other.k; }
+                bool operator==(const Iterator& other) const { return st == other.st and k == other.k; }
+                bool operator!=(const Iterator& other) const { return not (*this == other); }
+                bool operator< (const Iterator& other) const { return k <  other.k; }
+                bool operator<=(const Iterator& other) const { return k <= other.k; }
+                bool operator> (const Iterator& other) const { return k >  other.k; }
+                bool operator>=(const Iterator& other) const { return k >= other.k; }
 
             protected:
-                const SubstringSet *st;
-                size_type k;
+                const SubstringSet *st = nullptr;
+                size_type k = 0;
         };
 
-        // operator*: O(|return value|), other operations: O(1).
-        struct ReversedSubstringSetIterator : public SubstringSetIterator {
-            using SubstringSetIterator::SubstringSetIterator;
-            value_type operator*() const { return this->st->kth_element(this->st->size() - this->k - 1); }
-        };
+    public:
+        using SubstringSetIterator = Iterator<false>;
+        using ReversedSubstringSetIterator = Iterator<true>;
 
         using iterator = SubstringSetIterator;
         using reverse_iterator = ReversedSubstringSetIterator;
